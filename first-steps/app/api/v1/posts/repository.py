@@ -110,14 +110,12 @@ class PostRepository:
         post = PostORM(
             title=title, content=content, image_url=image_url, author=author_obj)
 
-        names = tags[0]["name"].split(",")
-        for name in names:
-
-            name = name.strip().lower()
-            if not name:
+        for tag in tags:
+            tag = tag["name"].strip().lower()
+            if not tag:
                 continue
 
-            tag_obj = self.ensure_tag(name)
+            tag_obj = self.ensure_tag(tag)
             post.tags.append(tag_obj)
 
         self.db.add(post)
