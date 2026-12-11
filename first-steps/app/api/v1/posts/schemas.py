@@ -87,11 +87,17 @@ class PostCreate(BaseModel):
     @classmethod
     def as_form(
         cls,
-        title: Annotated[str, Form(min_length=3)],
-        content: Annotated[str, Form(min_length=10)],
-        tags: Annotated[list | None, Form()] = None
+        title: Annotated[str, Form(min_length=3, examples=["My first post with FastAPI"])],
+        content: Annotated[str, Form(min_length=10, examples=["This is the content of the post"])],
+        tags: Annotated[list[str] | None, Form(examples=[["Python"]])] = None
     ):
-        tag_objs = [Tag(name=tag) for tag in (tags or [])]
+        tag_list = [
+            tag.strip()
+            for item in (tags or [])  # Iterate the items in tags
+            for tag in item.split(",")  # Spliting each tag in item
+            if tag.strip().lower()  # If true, return
+        ]
+        tag_objs = [Tag(name=tag) for tag in tag_list]
         return cls(title=title, content=content, tags=tag_objs)
 
 
